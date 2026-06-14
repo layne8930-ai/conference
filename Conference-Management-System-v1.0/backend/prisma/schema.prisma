@@ -1,0 +1,78 @@
+// Prisma schema for Conference Management System
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id            Int            @id @default(autoincrement())
+  username      String         @unique
+  password      String
+  email         String?
+  role          String         @default("user")
+  createdAt     DateTime       @default(now())
+  updatedAt     DateTime       @updatedAt
+  registrations Registration[]
+  applications  Application[]
+}
+
+model Conference {
+  id            Int                 @id @default(autoincrement())
+  title         String
+  description   String?
+  agenda        String? // JSON 字符串：[{ time, title, speaker }]
+  speakers      String? // JSON 字符串：["姓名", ...]
+  location      String
+  startDate     DateTime
+  endDate       DateTime
+  maxAttendees  Int?                @default(100)
+  currentCount  Int                 @default(0)
+  status        String              @default("upcoming")
+  createdAt     DateTime            @default(now())
+  registrations Registration[]
+  positions     VolunteerPosition[]
+}
+
+model Registration {
+  id           Int        @id @default(autoincrement())
+  userId       Int
+  user         User       @relation(fields: [userId], references: [id])
+  conferenceId Int
+  conference   Conference @relation(fields: [conferenceId], references: [id])
+  status       String     @default("confirmed")
+  ticketNumber String     @unique
+  checkinUrl   String     @default("")
+  checkedIn    Boolean    @default(false)
+  checkedInAt  DateTime?
+  registeredAt DateTime   @default(now())
+
+  @@unique([userId, conferenceId])
+}
+
+model VolunteerPosition {
+  id           Int           @id @default(autoincrement())
+  conferenceId Int
+  conference   Conference    @relation(fields: [conferenceId], references: [id])
+  title        String
+  description  String?
+  requirements String?
+  maxCount     Int
+  currentCount Int           @default(0)
+  applications Application[]
+}
+
+model Application {
+  id         Int               @id @default(autoincrement())
+  userId     Int
+  user       User              @relation(fields: [userId], references: [id])
+  positionId Int
+  position   VolunteerPosition @relation(fields: [positionId], references: [id])
+  status     String            @default("pending")
+  appliedAt  DateTime          @default(now())
+
+  @@unique([userId, positionId])
+}

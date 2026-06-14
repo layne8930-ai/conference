@@ -1,0 +1,11 @@
+node_modules/
+dist/
+*.log
+
+# Prisma SQLite 数据库（运行 npm run setup 后生成）
+prisma/dev.db
+prisma/dev.db-journal
+prisma/migrations/
+
+# 环境变量
+.env
